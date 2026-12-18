@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/rana_pliegue.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/components/hitbox_component.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ink_blob.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://resources/shadow_texture.tres" id="6"]
+[ext_resource type="Texture2D" path="res://assets/enemies/rana_pliegue/rana_1.svg" id="7"]
+
+[sub_resource type="CircleShape2D" id="body_shape"]
+radius = 30.0
+
+[sub_resource type="RectangleShape2D" id="hurt_shape"]
+size = Vector2(96, 64)
+
+[sub_resource type="CircleShape2D" id="contact_shape"]
+radius = 34.0
+
+[node name="RanaPliegue" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+ink_blob_scene = ExtResource("5")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+scale = Vector2(1, 0.6)
+shape = SubResource("body_shape")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+health = NodePath("../Health")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -32)
+shape = SubResource("hurt_shape")
+
+[node name="Contact" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("4")
+
+[node name="Shape" type="CollisionShape2D" parent="Contact"]
+position = Vector2(0, -20)
+shape = SubResource("contact_shape")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+scale = Vector2(1.0, 0.3)
+texture = ExtResource("6")
+
+[node name="Body" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Body"]
+texture_filter = 5
+texture = ExtResource("7")
+offset = Vector2(5, -104)
