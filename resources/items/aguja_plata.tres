@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/items/aguja_plata.svg" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/combat/kunai_modifier.gd" id="4_mod"]
+
+[sub_resource type="Resource" id="Resource_mod"]
+script = ExtResource("4_mod")
+id = &"aguja_plata"
+pierce = 99
+
+[resource]
+script = ExtResource("1_item")
+id = &"aguja_plata"
+display_name = "Aguja de Plata"
+quote = "Atraviesa"
+description = "+0,2 Vel. kunai. Los kunais atraviesan enemigos."
+kind = 0
+rarity = 1
+quality = 2
+families = PackedStringArray("encuadernado")
+icon = ExtResource("2_icon")
+shot_speed_add = 0.2
+shot_modifiers = [SubResource("Resource_mod")]

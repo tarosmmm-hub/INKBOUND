@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TransformationData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/transformation_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/items/effects/copista_effect.gd" id="2_e"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"copista"
+display_name = "El Copista"
+quote = "Todo lo escrito queda"
+description = "Nib se clava una pluma en la máscara y se le mancha la capa. Sus kunais dejan un trazo de tinta que queda 2 s en el suelo y daña a quien lo pisa."
+family = "copista"
+effect = ExtResource("2_e")

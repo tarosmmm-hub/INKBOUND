@@ -117,8 +117,17 @@ func _spit() -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
-	state_time += delta
+	tick_status(delta)
 	var kb := apply_knockback(delta)
+	if is_stunned():
+		# Atrapada por la red: queda en el suelo, sin avanzar su IA.
+		if state == State.JUMP:
+			_height = 0.0
+		velocity = kb * 0.3
+		move_and_slide()
+		_update_visual(delta)
+		return
+	state_time += delta
 	match state:
 		State.SPAWN:
 			velocity = Vector2.ZERO

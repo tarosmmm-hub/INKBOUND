@@ -37,6 +37,9 @@ func _initialize() -> void:
 		"shoot_right": [_key(KEY_RIGHT), _joy_button(JOY_BUTTON_B)],
 		# Dash-charco: Espacio / Shift / gatillos superiores.
 		"dash": [_key(KEY_SPACE), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_RIGHT_SHOULDER), _joy_button(JOY_BUTTON_LEFT_SHOULDER)],
+		# Objetos (Fase 2): activo con E / gatillo derecho; sello de lacre con Q / gatillo izquierdo.
+		"use_item": [_key(KEY_E), _joy_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)],
+		"use_seal": [_key(KEY_Q), _joy_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
 		"pause": [_key(KEY_ESCAPE), _joy_button(JOY_BUTTON_START)],
 		"restart": [_key(KEY_R), _joy_button(JOY_BUTTON_BACK)],
 		"debug_toggle": [_key(KEY_F3)],

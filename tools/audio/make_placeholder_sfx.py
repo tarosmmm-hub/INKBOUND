@@ -104,6 +104,38 @@ def main() -> int:
     s["door_open"] = sweep(d, 120, 420) * env(int(SR * d), 0.02, 2.2) * 0.7
     d = 0.8
     s["ink_spawn"] = np.sin(2 * np.pi * (90 + 40 * np.sin(2 * np.pi * 7 * t(d))) * t(d)) * env(int(SR * d), 0.2, 1.5)
+    # --- Fase 2: objetos ---
+    # Recoger: arpegio de papel dorado (tres notas ascendentes).
+    d = 0.5
+    arp = np.concatenate([np.sin(2 * np.pi * f * t(d / 3)) * env(int(SR * d / 3), 0.005, 2) for f in (660, 880, 1320)])
+    s["item_pickup"] = arp * 0.6 + lowpass(noise(arp.size), 0.5) * env(arp.size, 0.001, 6) * 0.15
+    # Golpe bloqueado (Dedal/Grulla): tintineo metálico.
+    d = 0.3
+    s["item_block"] = sum(np.sin(2 * np.pi * f * t(d)) for f in (1800, 2650)) * env(int(SR * d), 0.001, 5) * 0.4
+    # Tintero de Bolsillo: estallido de tinta.
+    d = 0.45
+    s["item_burst"] = lowpass(noise(int(SR * d)), 0.3) * env(int(SR * d), 0.002, 2) + sweep(d, 400, 80) * env(int(SR * d), 0.001, 3) * 0.6
+    # Vela: llamarada (soplido con chisporroteo).
+    d = 0.6
+    s["item_fire"] = lowpass(noise(int(SR * d)), 0.15) * env(int(SR * d), 0.05, 1.5) + noise(int(SR * d)) * (rng.uniform(0, 1, int(SR * d)) > 0.97) * 0.5
+    # Barco: chapoteo y vaivén.
+    d = 0.5
+    s["item_boat"] = sweep(d, 200, 520) * env(int(SR * d), 0.02, 2) * 0.5 + lowpass(noise(int(SR * d)), 0.1) * env(int(SR * d), 0.01, 2) * 0.5
+    # Sello de lacre: estampado.
+    d = 0.25
+    s["item_seal"] = sweep(d, 180, 60) * env(int(SR * d), 0.001, 6) + lowpass(noise(int(SR * d)), 0.4) * env(int(SR * d), 0.001, 8) * 0.4
+    # Activo sin cargas: "clic" seco.
+    d = 0.08
+    s["item_empty"] = sweep(d, 300, 200) * env(int(SR * d), 0.001, 6) * 0.4
+    # Hilo que atrapa: punteo de cuerda.
+    d = 0.35
+    s["item_thread"] = np.sin(2 * np.pi * 440 * t(d)) * np.sin(2 * np.pi * 3 * t(d)) * env(int(SR * d), 0.001, 3) * 0.5
+    # Clip: dos frascos que se juntan.
+    d = 0.2
+    s["kunai_merge"] = sum(np.sin(2 * np.pi * f * t(d)) for f in (1200, 1500)) * env(int(SR * d), 0.001, 4) * 0.35 + lowpass(noise(int(SR * d)), 0.2) * env(int(SR * d), 0.001, 3) * 0.4
+    # Transformación: acorde que crece.
+    d = 1.1
+    s["transform"] = sum(np.sin(2 * np.pi * f * t(d)) for f in (330, 415, 495, 660)) * env(int(SR * d), 0.25, 1.2) * 0.3
     for name, x in s.items():
         write(out / f"{name}.wav", x)
         print("ok", name)

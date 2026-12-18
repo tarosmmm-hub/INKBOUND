@@ -14,6 +14,13 @@ signal defeated(enemy: Enemy)
 var spawned: bool = false
 var is_dead: bool = false
 var knockback: Vector2 = Vector2.ZERO
+## Estados alterados que aplican los objetos (segundos restantes).
+var burn_time: float = 0.0
+var burn_damage: float = 0.0
+var mark_time: float = 0.0
+var stun_time: float = 0.0
+var _burn_tick: float = 0.0
+var _status_fx: EnemyStatusFX
 
 @onready var health: HealthComponent = $Health
 @onready var hurtbox: HurtboxComponent = $Hurtbox
@@ -38,6 +45,77 @@ func play_rect() -> Rect2:
 	if room != null and room.has_method("get_play_rect"):
 		return room.call("get_play_rect") as Rect2
 	return Rect2(-10000, -10000, 20000, 20000)
+
+
+# --- Estados alterados -----------------------------------------------------------
+
+const BURN_TICK: float = 0.5
+
+
+## Arde: `damage` por tic cada 0,5 s durante `seconds` (Vela de Lectura).
+func burn(seconds: float, damage: float) -> void:
+	if is_dead:
+		return
+	burn_time = maxf(burn_time, seconds)
+	burn_damage = maxf(burn_damage, damage)
+	_ensure_status_fx()
+
+
+## Marca: recibe el doble de daño mientras dure (Sello del Encuadernador).
+func mark(seconds: float) -> void:
+	if is_dead:
+		return
+	mark_time = maxf(mark_time, seconds)
+	health.damage_taken_multiplier = 2.0
+	_ensure_status_fx()
+
+
+## Atrapado: no se mueve ni ataca (red del Encuadernado). La IA lo consulta con is_stunned().
+func stun(seconds: float) -> void:
+	if is_dead:
+		return
+	stun_time = maxf(stun_time, seconds)
+	_ensure_status_fx()
+
+
+func is_stunned() -> bool:
+	return stun_time > 0.0
+
+
+func is_marked() -> bool:
+	return mark_time > 0.0
+
+
+func is_burning() -> bool:
+	return burn_time > 0.0
+
+
+func _ensure_status_fx() -> void:
+	if _status_fx == null:
+		_status_fx = EnemyStatusFX.new()
+		_status_fx.enemy = self
+		add_child(_status_fx)
+
+
+## Avanza los estados. Lo llama cada IA al principio de su _physics_process.
+func tick_status(delta: float) -> void:
+	if burn_time > 0.0:
+		burn_time -= delta
+		_burn_tick += delta
+		if _burn_tick >= BURN_TICK:
+			_burn_tick -= BURN_TICK
+			var info := DamageInfo.make(burn_damage, null, Vector2.ZERO, 0.0)
+			info.tags = PackedStringArray(["burn"])
+			if health.take_damage(info):
+				RunManager.register_damage(info.amount)
+		if burn_time <= 0.0:
+			_burn_tick = 0.0
+	if mark_time > 0.0:
+		mark_time -= delta
+		if mark_time <= 0.0:
+			health.damage_taken_multiplier = 1.0
+	if stun_time > 0.0:
+		stun_time = maxf(0.0, stun_time - delta)
 
 
 func _on_damaged(info: DamageInfo) -> void:

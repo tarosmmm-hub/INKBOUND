@@ -1,4 +1,4 @@
-# Problemas conocidos (Fase 1)
+# Problemas conocidos (Fases 1 y 2)
 
 | # | Problema | Impacto | Plan |
 |---|---|---|---|
@@ -11,3 +11,11 @@
 | K7 | El bot de QA es simple y a veces se atasca o muere; solo sirve para capturas y partidas de humo. | Ninguno. | — |
 | K8 | La Rana no esquiva obstáculos al elegir dónde saltar (se detiene contra ellos). | Menor. | Fase 4 (comprobar destino libre). |
 | K9 | El dash dura 0,2 s y muestra sus 6 cuadros a 30 fps en lugar de 18 fps. | Decisión D7. | Validar en playtest. |
+| K10 | **El playtest de la Fase 1 sigue pendiente**: la Fase 2 se construyó encima sin tu feedback de sensación. | Puede haber que reajustar cosas de las dos fases a la vez. | Jugar `PLAYTEST_FASE1.md` y `PLAYTEST_FASE2.md` juntos. |
+| K11 | El aspecto de las transformaciones (pluma, puntadas, alas), el atril y los estados (llamas, sello, hilo) están dibujados por código, no son dibujos del documento. | Provisional. | Dibujar a Nib transformado y el atril (el documento tiene a Nib transformado: falta despiezarlo). |
+| K12 | Los atriles que no recoges se pierden al cambiar de sala. | Menor: aún no hay mapa. | Fase 3 (cada sala conservará sus atriles). |
+| K13 | Balance de objetos sin ajustar (daños del hilo, del trazo, rebotes, giro de la Polilla, cargas). | Puede haber objetos flojos o demasiado fuertes. | Ajustar con tu playtest; todos los números están en `docs/ITEMS.md`. |
+| K14 | Con muchos objetos a la vez la pantalla se llena de trazos e hilos. | Legibilidad. | Revisar en playtest (grosor, duración, transparencia). |
+| K15 | El efecto exacto de cada objeto no se explica en el juego (solo nombre y frase), como en Isaac y el documento. La sala sandbox sí lo muestra. | Decisión de diseño. | — |
+| K16 | 26 objetos del documento sin implementar (necesitan mapa, tienda, familiares…). | Esperado. | Fases 3–4 (`ITEMS.md`). |
+| K17 | Sonidos nuevos de objetos también placeholder sintetizados. | Hay que oírlos en tu PC. | Fase 5. |

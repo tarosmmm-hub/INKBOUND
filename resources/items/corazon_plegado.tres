@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/items/corazon_plegado.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"corazon_plegado"
+display_name = "Corazón Plegado"
+quote = "Un pliegue más"
+description = "+1 Máscara."
+kind = 0
+rarity = 1
+quality = 2
+icon = ExtResource("2_icon")
+masks_add = 1

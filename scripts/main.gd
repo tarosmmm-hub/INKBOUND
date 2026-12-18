@@ -4,15 +4,18 @@ class_name Main
 extends Node2D
 
 const NIB_SCENE: PackedScene = preload("res://scenes/player/nib.tscn")
-const KUNAI_SCENE: PackedScene = preload("res://scenes/projectiles/kunai.tscn")
 const RANA_SCENE: PackedScene = preload("res://scenes/enemies/rana_pliegue.tscn")
 
 ## Semilla fija para pruebas (-1 = aleatoria).
 @export var fixed_seed: int = -1
+## Sala sandbox (Fase 2): sin oleadas automáticas, con el selector de objetos (F1).
+@export var sandbox: bool = false
+## Fase 2 (temporal hasta el mapa de la Fase 3): cada sala limpia deja un atril.
+@export var reward_pedestals: bool = true
 
 var room: CombatRoom
 var nib: Nib
-var pool: ProjectilePool
+var launcher: KunaiLauncher
 var entities: Node2D
 var wave: int = 0
 var _transitioning: bool = false
@@ -25,9 +28,18 @@ func _ready() -> void:
 	for arg in args:
 		if arg.begins_with("--seed="):
 			fixed_seed = int(arg.get_slice("=", 1))
+	if args.has("--sandbox"):
+		sandbox = true
 	RunManager.start_run(fixed_seed)
 	_build()
+	if args.has("--all-items"):
+		give_all_items()
 	_start_room()
+	if sandbox:
+		var panel := DebugItemPanel.new()
+		panel.name = "DebugItemPanel"
+		add_child(panel)
+		panel.setup(self)
 	if args.has("--qa-bot"):
 		var bot := QABot.new()
 		bot.name = "QABot"
@@ -69,10 +81,10 @@ func _build() -> void:
 	add_child(room)
 	room.setup(entities, doors)
 	room.exit_requested.connect(_on_exit_requested)
-	pool = ProjectilePool.new()
-	pool.name = "KunaiPool"
-	pool.scene = KUNAI_SCENE
-	entities.add_child(pool)
+	room.cleared.connect(_on_room_cleared)
+	launcher = KunaiLauncher.new()
+	launcher.name = "KunaiLauncher"
+	entities.add_child(launcher)
 	nib = NIB_SCENE.instantiate() as Nib
 	nib.position = RoomLayout.tile_center(6, 5)
 	entities.add_child(nib)
@@ -108,14 +120,75 @@ func _build() -> void:
 
 func _start_room() -> void:
 	wave += 1
-	room.enemy_count = mini(2 + wave, 6)
+	room.enemy_count = 0 if sandbox else mini(2 + wave, 6)
 	room.start(nib.global_position, RunManager.rng)
 
 
 func _on_kunai_requested(spec: ShotSpec) -> void:
-	for dir in spec.directions():
-		var k := pool.acquire() as Kunai
-		k.launch(spec.origin, dir, spec.inherited_velocity, spec)
+	launcher.fire(spec)
+
+
+## Recompensa temporal de la Fase 2: un atril en la sala limpia (dos con el Sello «Urgente»).
+func _on_room_cleared() -> void:
+	if sandbox or not reward_pedestals or nib.state == Nib.State.DEAD:
+		return
+	spawn_reward()
+
+
+func spawn_reward() -> Array[ItemPedestal]:
+	var out: Array[ItemPedestal] = []
+	var count := 1
+	if nib.inventory.urgent_pending:
+		nib.inventory.urgent_pending = false
+		count = 2
+	var exclude := nib.inventory.item_ids()
+	for p in get_tree().get_nodes_in_group(&"pedestals"):
+		var ped := p as ItemPedestal
+		if ped.item != null:
+			exclude.append(ped.item.id)
+	for i in count:
+		var it := ItemCatalog.draw(RunManager.item_rng, exclude)
+		if it == null:
+			break
+		exclude.append(it.id)
+		out.append(spawn_pedestal(it, free_spot(RoomLayout.play_rect().get_center() + Vector2((float(i) - (count - 1) * 0.5) * 260.0, 0))))
+	return out
+
+
+func spawn_pedestal(item: ItemData, at: Vector2) -> ItemPedestal:
+	var ped := ItemPedestal.new()
+	ped.item = item
+	ped.position = at
+	entities.add_child(ped)
+	InkFX.paper_burst(self, at + Vector2(0, -100), 6, InkFX.GLINT_GOLD)
+	return ped
+
+
+## Baldosa libre más cercana a `near` (sin obstáculos, atriles ni Nib encima).
+func free_spot(near: Vector2) -> Vector2:
+	var best := near
+	var best_d := INF
+	for c in range(1, RoomLayout.COLS - 1):
+		for r in range(1, RoomLayout.ROWS - 1):
+			var p := RoomLayout.tile_center(c, r)
+			var blocked := p.distance_to(nib.global_position) < 150.0
+			for o in get_tree().get_nodes_in_group(&"obstacles"):
+				if (o as Node2D).global_position.distance_to(p) < 150.0:
+					blocked = true
+			for o in get_tree().get_nodes_in_group(&"pedestals"):
+				if (o as Node2D).global_position.distance_to(p) < 200.0:
+					blocked = true
+			var d := p.distance_to(near)
+			if not blocked and d < best_d:
+				best_d = d
+				best = p
+	return best
+
+
+func give_all_items() -> void:
+	for it in ItemCatalog.items():
+		if it.in_pool:
+			nib.inventory.add_item(it)
 
 
 ## Al cruzar una puerta abierta: transición a una "nueva sala" (en la Fase 3 será el mapa real).
@@ -130,6 +203,10 @@ func _on_exit_requested(door: Door) -> void:
 	for n in get_tree().get_nodes_in_group(&"decal_layer"):
 		for c in n.get_children():
 			c.queue_free()
+	# Los atriles no recogidos se quedan atrás (Fase 3: cada sala conservará los suyos).
+	for p in get_tree().get_nodes_in_group(&"pedestals"):
+		p.queue_free()
+	launcher.clear_all()
 	# Nib aparece por la puerta opuesta.
 	var opposite := {RoomLayout.Side.TOP: RoomLayout.Side.BOTTOM, RoomLayout.Side.BOTTOM: RoomLayout.Side.TOP,
 		RoomLayout.Side.LEFT: RoomLayout.Side.RIGHT, RoomLayout.Side.RIGHT: RoomLayout.Side.LEFT}

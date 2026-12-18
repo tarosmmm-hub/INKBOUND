@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/synergy_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cuatro_trayectorias"
+display_name = "Cuatro trayectorias"
+description = "Nota al Pie + Tijeras Plegables: cada uno de los dos kunais deja su copia: cuatro trayectorias por disparo."
+item_a = &"nota_al_pie"
+item_b = &"tijeras_plegables"

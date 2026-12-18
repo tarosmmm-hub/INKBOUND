@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/items/polilla_prensada.svg" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/combat/kunai_modifier.gd" id="4_mod"]
+
+[sub_resource type="Resource" id="Resource_mod"]
+script = ExtResource("4_mod")
+id = &"polilla_prensada"
+homing = 4.5
+
+[resource]
+script = ExtResource("1_item")
+id = &"polilla_prensada"
+display_name = "Polilla Prensada"
+quote = "Atraída por la luz"
+description = "−0,3 Vel. kunai. Los kunais buscan al enemigo más cercano."
+kind = 0
+rarity = 1
+quality = 2
+icon = ExtResource("2_icon")
+shot_speed_add = -0.3
+shot_modifiers = [SubResource("Resource_mod")]

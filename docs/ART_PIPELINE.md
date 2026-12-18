@@ -13,6 +13,8 @@ python3 -I tools/art/extract_reino_plegado.py art_source/reino_plegado/El_Reino_
 python3 -I tools/art/build_nib_rig.py art_source/reino_plegado/raw/15_nib_v4_lanzando assets/characters/nib
 # 3. Piezas sueltas: kunai, puerta, escritorio, libros, papeles y cuadros de la Rana
 python3 -I tools/art/build_props.py art_source/reino_plegado/raw assets
+# 4. Íconos de objetos (Fase 2): 18 íconos de las páginas Objetos, Objetos raros y Sinergias
+python3 -I tools/art/build_item_icons.py art_source/reino_plegado/raw assets/items
 ```
 
 ## Cómo cambiar el arte
@@ -31,5 +33,7 @@ python3 -I tools/art/build_props.py art_source/reino_plegado/raw assets
 | Nib, Rana, kunai, puerta, escritorio, libros, papeles | Arte del documento (dirección de arte aprobada) |
 | Fondo de la biblioteca (estanterías, suelo) | Dibujado por código con la paleta de la captura del documento |
 | Manchas, gotas, papel roto, charcos | Dibujados por código siguiendo "Tinta viva" |
+| Íconos de objetos (18) | Arte del documento, sin los filtros SVG de grano (Godot no los dibuja) |
+| Atril, aspecto de las transformaciones (pluma, hilo, alas), estados (llamas, sello, hilo) | Dibujados por código: **provisional** hasta tener los dibujos de Nib transformado |
 | Sonidos | **Placeholder** sintetizado (`assets/_placeholder/audio`) |
 | Música | No hay todavía |

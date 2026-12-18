@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/items/rana_bolsillo.svg" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/combat/kunai_modifier.gd" id="4_mod"]
+
+[sub_resource type="Resource" id="Resource_mod"]
+script = ExtResource("4_mod")
+id = &"rana_bolsillo"
+bounces = 3
+
+[resource]
+script = ExtResource("1_item")
+id = &"rana_bolsillo"
+display_name = "Rana de Bolsillo"
+quote = "¡Boing!"
+description = "Los kunais rebotan en las paredes (3 veces)."
+kind = 0
+rarity = 0
+quality = 2
+families = PackedStringArray("origamista")
+icon = ExtResource("2_icon")
+shot_modifiers = [SubResource("Resource_mod")]

@@ -15,6 +15,16 @@ var _status: Label
 var _status_time: float = 0.0
 var _font_title: FontVariation
 var _font_body: FontVariation
+# Fase 2: ranuras de objetos y anuncio al recoger.
+var _active: ItemData
+var _charges: int = 0
+var _max_charges: int = 0
+var _trinket: ItemData
+var _seal: ItemData
+var _use_flash: float = 0.0
+var _banner_title: Label
+var _banner_quote: Label
+var _banner_time: float = 0.0
 
 
 func _ready() -> void:
@@ -47,8 +57,59 @@ func _ready() -> void:
 	Events.dash_cooldown_changed.connect(func(r: float) -> void:
 		_dash_ratio = r
 		_canvas.queue_redraw())
+	_banner_title = _make_label(_font_title, 64, Color("EDE4CF"), 250.0)
+	_banner_quote = _make_label(_font_body, 30, Color("D9B56A"), 330.0)
+	Events.item_picked.connect(func(it: Resource) -> void:
+		var item := it as ItemData
+		show_banner(item.display_name, "“%s”" % item.quote, Color("EDE4CF")))
+	Events.transformation_gained.connect(func(t: Resource) -> void:
+		var tr := t as TransformationData
+		show_banner(tr.display_name, "“%s”" % tr.quote, Color("D9B56A")))
+	Events.synergy_found.connect(func(sy: Resource) -> void:
+		show_banner((sy as SynergyData).display_name, "Sinergia", Color("E8A39C")))
+	Events.player_blocked_hit.connect(func(src: String) -> void: show_status("¡%s!" % src))
+	Events.active_item_changed.connect(func(it: Resource, c: int, m: int) -> void:
+		_active = it as ItemData
+		_charges = c
+		_max_charges = m
+		_canvas.queue_redraw())
+	Events.trinket_changed.connect(func(it: Resource) -> void:
+		_trinket = it as ItemData
+		_canvas.queue_redraw())
+	Events.seal_changed.connect(func(it: Resource) -> void:
+		_seal = it as ItemData
+		_canvas.queue_redraw())
+	Events.active_item_used.connect(func(_it: Resource) -> void: _use_flash = 1.0)
 	Events.room_locked.connect(func(_r: Node) -> void: show_status("¡La tinta sella las puertas!"))
 	Events.room_cleared.connect(func(_r: Node) -> void: show_status("Sala limpia"))
+
+
+func _make_label(font: Font, size: int, color: Color, y: float) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color("0B0A10"))
+	l.add_theme_constant_override("outline_size", 12)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	l.position = Vector2(-700, y)
+	l.size = Vector2(1400, 80)
+	l.modulate.a = 0.0
+	add_child(l)
+	return l
+
+
+## Nombre y frase corta del objeto al recogerlo (el efecto no se explica: se descubre).
+func show_banner(title: String, quote: String, color: Color) -> void:
+	_banner_title.text = title
+	_banner_title.add_theme_color_override("font_color", color)
+	_banner_quote.text = quote
+	_banner_time = 2.6
+
+
+func banner_text() -> String:
+	return _banner_title.text if _banner_time > 0.0 else ""
 
 
 func _on_health(current: int, maximum: int) -> void:
@@ -65,6 +126,14 @@ func show_status(text: String) -> void:
 func _process(delta: float) -> void:
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 3.0)
+		_canvas.queue_redraw()
+	if _banner_time > 0.0:
+		_banner_time -= delta
+		var a := clampf(_banner_time / 0.5, 0.0, 1.0) if _banner_time < 0.5 else minf(1.0, _banner_title.modulate.a + delta * 5.0)
+		_banner_title.modulate.a = a
+		_banner_quote.modulate.a = a
+	if _use_flash > 0.0:
+		_use_flash = maxf(0.0, _use_flash - delta * 3.0)
 		_canvas.queue_redraw()
 	if _status_time > 0.0:
 		_status_time -= delta
@@ -99,12 +168,54 @@ func _draw_hud() -> void:
 	var full_w := 190.0
 	_draw_brush(bar_pos, full_w, Color("1B1D2B"))
 	_draw_brush(bar_pos, full_w * _dash_ratio, InkFX.GLINT_GOLD if _dash_ratio >= 1.0 else Color("8E7A4A"))
+	_draw_item_slots(origin + Vector2(0, 92))
 	# Minimapa de papel (una sola sala por ahora).
 	var mm := Rect2(Vector2(1920 - 46 - 110, 26), Vector2(110, 72))
 	_canvas.draw_rect(mm, Color("EDE4CF"))
 	_canvas.draw_rect(mm, Color("161521"), false, 3.0)
 	_canvas.draw_rect(Rect2(mm.get_center() - Vector2(14, 10), Vector2(28, 20)), InkFX.SEAL_RED)
 	_canvas.draw_rect(Rect2(mm.get_center() - Vector2(14, 10), Vector2(28, 20)), Color("161521"), false, 2.0)
+
+
+## Ranura del activo (con cargas), baratija y sello de lacre.
+func _draw_item_slots(at: Vector2) -> void:
+	if _active != null:
+		var box := Rect2(at, Vector2(86, 86))
+		_slot_bg(box, _use_flash)
+		_canvas.draw_texture_rect(_active.icon, box.grow(-8), false)
+		# Cargas: segmentos verticales; dorados cuando está lleno.
+		var full := _charges >= _max_charges and _max_charges > 0
+		var bar := Rect2(box.end.x + 6, box.position.y, 14, box.size.y)
+		_canvas.draw_rect(bar, Color("1B1D2B"))
+		var segs := maxi(1, _max_charges)
+		var seg_h := (bar.size.y - 4.0) / segs
+		for i in segs:
+			var r := Rect2(bar.position.x + 2, bar.end.y - 2 - (i + 1) * seg_h + 1.5, bar.size.x - 4, seg_h - 3)
+			if i < _charges:
+				_canvas.draw_rect(r, InkFX.GLINT_GOLD if full else Color("8E7A4A"))
+		_canvas.draw_rect(bar, Color("0B0A10"), false, 2.0)
+		_key_hint(box, "E")
+		at.x += 120
+	for it: ItemData in [_trinket, _seal]:
+		if it == null:
+			continue
+		var box := Rect2(at + Vector2(0, 22), Vector2(62, 62))
+		_slot_bg(box, 0.0)
+		_canvas.draw_texture_rect(it.icon, box.grow(-6), false)
+		if it == _seal:
+			_key_hint(box, "Q")
+		at.x += 74
+
+
+func _key_hint(box: Rect2, key: String) -> void:
+	var c := box.position + Vector2(box.size.x - 4, box.size.y - 4)
+	_canvas.draw_circle(c, 13.0, Color("161521"))
+	_canvas.draw_string(_font_body, c + Vector2(-6, 7), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("EDE4CF"))
+
+
+func _slot_bg(box: Rect2, flash: float) -> void:
+	_canvas.draw_rect(box, Color("EDE4CF").lerp(Color.WHITE, flash))
+	_canvas.draw_rect(box, Color("161521"), false, 3.0)
 
 
 func _draw_brush(at: Vector2, width: float, color: Color) -> void:

@@ -15,6 +15,8 @@ var _next_report: float = 10.0
 var _last_pos: Vector2 = Vector2.ZERO
 var _stuck_check: float = 0.0
 var _sidestep: float = 0.0
+var _visited_pedestals: Dictionary[int, bool] = {}
+var _ped_time: float = 0.0
 
 
 func configure(args: PackedStringArray) -> void:
@@ -47,8 +49,9 @@ func _process(delta: float) -> void:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png("%s/game_%05.2f.png" % [shot_dir, s])
 	if quit_at_end and _t >= seconds:
-		print("QA bot: fin. Enemigos derrotados=%d salas=%d vida=%d" % [
-			RunManager.enemies_killed, RunManager.rooms_cleared, int(_nib.health.current) if _nib else -1])
+		print("QA bot: fin. Enemigos derrotados=%d salas=%d vida=%d objetos=%d kunais_max=%d" % [
+			RunManager.enemies_killed, RunManager.rooms_cleared, int(_nib.health.current) if _nib else -1,
+			_nib.inventory.all_items().size() if _nib else 0, _launcher_peak()])
 		get_tree().quit(0)
 
 
@@ -68,6 +71,18 @@ func _drive() -> void:
 	if target == null:
 		var room := get_tree().get_first_node_in_group(&"room") as CombatRoom
 		_nib.virtual_shoot = Vector2.ZERO
+		# Fase 2: primero recoge los atriles con objeto; luego busca la puerta.
+		var ped := _nearest_pedestal()
+		if ped != null:
+			var to_ped := (ped.global_position - _nib.global_position).normalized()
+			_ped_time += get_physics_process_delta_time()
+			if _ped_time > 6.0:
+				# No llega (obstáculo): lo deja y sigue.
+				_visited_pedestals[ped.get_instance_id()] = true
+				_ped_time = 0.0
+			_nib.virtual_move = _avoid_stuck(to_ped)
+			return
+		_ped_time = 0.0
 		if room != null and room.phase == CombatRoom.Phase.CLEARED and room.doors_open():
 			var door := RoomLayout.door_center(RoomLayout.Side.RIGHT)
 			var dir := (door - _nib.global_position).normalized()
@@ -85,6 +100,12 @@ func _drive() -> void:
 		else:
 			_nib.virtual_move = Vector2(sin(_t * 1.3), cos(_t * 0.9) * 0.6) * 0.6
 		return
+	# Usa el activo en cuanto está cargado; el sello, al momento.
+	var inv := _nib.inventory
+	if inv.active_item != null and inv.active_charges >= inv.active_item.max_charges:
+		_nib.virtual_use_item = true
+	if inv.seal != null:
+		_nib.virtual_use_seal = true
 	var to := target.global_position - _nib.global_position
 	_nib.virtual_shoot = Vector2(signf(to.x), 0) if absf(to.x) > absf(to.y) else Vector2(0, signf(to.y))
 	var move := Vector2.ZERO
@@ -98,3 +119,41 @@ func _drive() -> void:
 	if best < 150.0 and _nib.dash_ready_ratio() >= 1.0:
 		_nib.virtual_move = to.orthogonal().normalized()
 		_nib.virtual_dash = true
+
+
+func _nearest_pedestal() -> ItemPedestal:
+	var best: ItemPedestal = null
+	var best_d := INF
+	for p in get_tree().get_nodes_in_group(&"pedestals"):
+		var ped := p as ItemPedestal
+		if ped.item == null or _visited_pedestals.has(ped.get_instance_id()):
+			continue
+		var d := ped.global_position.distance_to(_nib.global_position)
+		if d < 40.0:
+			# Ya lo tocó (p. ej. dejó un activo cambiado): no insiste.
+			_visited_pedestals[ped.get_instance_id()] = true
+			continue
+		if d < best_d:
+			best_d = d
+			best = ped
+	return best
+
+
+func _launcher_peak() -> int:
+	var l := get_tree().get_first_node_in_group(&"kunai_launcher") as KunaiLauncher
+	return l.peak_active if l != null else 0
+
+
+## Si Nib no avanza (obstáculo), rodea en perpendicular un momento.
+func _avoid_stuck(dir: Vector2) -> Vector2:
+	var dt := get_physics_process_delta_time()
+	_stuck_check += dt
+	if _stuck_check >= 0.4:
+		if _nib.global_position.distance_to(_last_pos) < 20.0:
+			_sidestep = 0.7
+		_last_pos = _nib.global_position
+		_stuck_check = 0.0
+	if _sidestep > 0.0:
+		_sidestep -= dt
+		return dir.orthogonal()
+	return dir

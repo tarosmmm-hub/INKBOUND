@@ -51,6 +51,14 @@ var _blink: bool = false
 var _head_lag_y: float = 0.0
 var _puddle: Node2D
 var _material: ShaderMaterial
+## Última transformación (tiñe la capa) y todas las conseguidas (cada una suma su detalle).
+var look: StringName = &""
+var looks: Array[StringName] = []
+## Origamista: el dash es un vuelo (el rig se eleva en lugar de volverse charco).
+var flying: bool = false
+var _look_layer: Node2D
+var _held: Sprite2D
+var _held_time: float = 0.0
 
 
 func _ready() -> void:
@@ -84,7 +92,86 @@ func _ready() -> void:
 		_rig.add_child(pivot)
 		_pivots[part] = pivot
 		_sprites[part] = spr
+	_look_layer = Node2D.new()
+	_look_layer.name = "Look"
+	_look_layer.draw.connect(_draw_look)
+	add_child(_look_layer)
+	move_child(_look_layer, _rig.get_index())
+	_held = Sprite2D.new()
+	_held.name = "Held"
+	_held.visible = false
+	_held.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_held)
 	_apply_textures()
+
+
+## Cambia el aspecto por una transformación (documento, página "Sinergias").
+func set_look(new_look: StringName) -> void:
+	look = new_look
+	if new_look == &"":
+		looks.clear()
+	elif not looks.has(new_look):
+		looks.append(new_look)
+	var cape := _sprites.get("cape") as Sprite2D
+	if cape != null:
+		match look:
+			&"copista": cape.self_modulate = Color(0.78, 0.78, 0.86)
+			&"encuadernado": cape.self_modulate = Color(1.0, 0.8, 0.78)
+			&"origamista": cape.self_modulate = Color(1.0, 0.97, 0.9)
+			_: cape.self_modulate = Color.WHITE
+	_look_layer.queue_redraw()
+
+
+## "Nib levanta el objeto sobre la cabeza" al recogerlo.
+func hold_up(tex: Texture2D) -> void:
+	if tex == null:
+		return
+	_held.texture = tex
+	_held.scale = Vector2.ONE * (84.0 / maxf(1.0, float(tex.get_width())))
+	_held.visible = true
+	_held_time = 1.2
+
+
+func is_holding_up() -> bool:
+	return _held_time > 0.0
+
+
+func _draw_look() -> void:
+	for l in looks:
+		_draw_look_part(l)
+
+
+func _draw_look_part(part: StringName) -> void:
+	var lift := _rig.position.y
+	var flip := -1.0 if upper_flip else 1.0
+	match part:
+		&"copista":
+			# Pluma clavada en la máscara y capa manchada.
+			var base := Vector2(16 * flip, -150 + lift)
+			var tip := base + Vector2(30 * flip, -52)
+			_look_layer.draw_line(base, tip, Color("EDE4CF"), 7.0, true)
+			_look_layer.draw_line(base, tip, Color("161521"), 2.0, true)
+			_look_layer.draw_circle(base, 5.0, InkFX.INK_PURE)
+			_look_layer.draw_circle(Vector2(-12 * flip, -58 + lift), 9.0, InkFX.INK_PURE)
+			_look_layer.draw_circle(Vector2(-2 * flip, -48 + lift), 4.0, InkFX.INK_PURE)
+		&"encuadernado":
+			# Capa cosida con hilo rojo.
+			var pts := PackedVector2Array()
+			for i in 7:
+				var t := float(i) / 6.0
+				pts.append(Vector2(lerpf(-26, 24, t) * flip, lerpf(-84, -40, t) + lift))
+			_look_layer.draw_polyline(pts, InkFX.SEAL_RED, 3.0, true)
+			for p in pts:
+				_look_layer.draw_line(p + Vector2(-5, -5), p + Vector2(5, 5), InkFX.SEAL_RED, 2.5, true)
+		&"origamista":
+			# Alas de grulla plegadas a la espalda (aletean al volar).
+			var flap := sin(_time * (22.0 if flying else 4.0)) * (14.0 if flying else 4.0)
+			for side: float in [-1.0, 1.0]:
+				var root := Vector2(14 * side, -88 + lift)
+				var wing := PackedVector2Array([root, root + Vector2(70 * side, -44 + flap), root + Vector2(46 * side, 18)])
+				_look_layer.draw_colored_polygon(wing, Color("EDE4CF"))
+				_look_layer.draw_polyline(PackedVector2Array([wing[0], wing[1], wing[2], wing[0]]), Color("161521"), 2.5, true)
+				_look_layer.draw_line(root, root + Vector2(52 * side, -14 + flap * 0.5), Color("C7BCA3"), 2.0, true)
 
 
 func _make_sprite(part: String) -> Sprite2D:
@@ -182,10 +269,20 @@ func _process(delta: float) -> void:
 		Anim.HURT: _pose_hurt()
 		Anim.DEATH: _pose_death()
 	_rig.modulate.a = 0.35 if (_blink and _frame(_time, 12.0) % 2 == 0) else 1.0
+	_look_layer.modulate.a = _rig.modulate.a if _rig.visible else 0.0
+	if not looks.is_empty():
+		_look_layer.queue_redraw()
+	if _held_time > 0.0:
+		_held_time -= delta
+		var k := clampf(_held_time / 0.25, 0.0, 1.0)
+		_held.position = Vector2(0, -215 - (1.2 - _held_time) * 18.0 + _rig.position.y)
+		_held.modulate.a = k
+		_held.visible = _held_time > 0.0
 
 
 func _reset_pose() -> void:
 	_rig.position = Vector2.ZERO
+	_shadow.scale = Vector2.ONE * RIG_SCALE
 	_rig.rotation = 0.0
 	_rig.scale = Vector2.ONE * RIG_SCALE
 	_rig.visible = true
@@ -254,6 +351,13 @@ func _pose_walk() -> void:
 func _pose_dash() -> void:
 	_reset_pose()
 	var f := mini(_frame(_anim_time, 30.0), 5)
+	if flying:
+		# Origamista: vuelo corto por encima de charcos y balas.
+		var lift: float = [-18.0, -46.0, -60.0, -60.0, -40.0, -14.0][f]
+		_rig.position.y = lift
+		_rig.scale = Vector2(1.04, 0.98) * RIG_SCALE
+		_shadow.scale = Vector2.ONE * RIG_SCALE * (1.0 + lift / 140.0)
+		return
 	match f:
 		0:
 			_rig.scale = Vector2(1.2, 0.72) * RIG_SCALE

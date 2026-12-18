@@ -8,8 +8,11 @@ Dirección de arte: documento *El Reino Plegado* (`art_source/reino_plegado/El_R
 
 ## Estado
 
-**Fase 1 — Vertical slice** (una sala de la Biblioteca Inundada con Nib y la Rana de Pliegue).
-Informe: [`docs/FASE1_INFORME.md`](docs/FASE1_INFORME.md).
+**Fase 2 — Objetos y sinergias** (18 objetos del documento, 3 transformaciones, 2 sinergias
+de pares, atriles y sala sandbox). Informe: [`docs/FASE2_INFORME.md`](docs/FASE2_INFORME.md).
+Catálogo implementado: [`docs/ITEMS.md`](docs/ITEMS.md).
+
+Fase 1 (vertical slice): [`docs/FASE1_INFORME.md`](docs/FASE1_INFORME.md).
 
 ## Cómo jugar
 
@@ -22,8 +25,17 @@ Informe: [`docs/FASE1_INFORME.md`](docs/FASE1_INFORME.md).
 | Moverse | W A S D | Stick izquierdo |
 | Lanzar kunai | Flechas ↑ ↓ ← → | Y / A / X / B |
 | Dash-charco | Espacio o Shift | LB / RB |
+| Usar objeto activo | E | Gatillo derecho |
+| Usar sello de lacre | Q | Gatillo izquierdo |
 | Pausa | Esc | Start |
 | Volver a empezar (en pausa o al morir) | R | Back |
+
+### Sala sandbox (probar objetos)
+
+Abre `scenes/main/sandbox.tscn` en Godot y pulsa **F6** (o ejecuta
+`godot --path . -- --sandbox`). **F1** muestra u oculta el selector: clic en un ícono para
+dárselo a Nib (otro clic lo quita), **F2** genera 3 ranas, y hay botones para recargar el
+activo, poner un atril al azar y volver invulnerable a Nib.
 
 ## Pruebas automáticas
 
@@ -40,12 +52,12 @@ godot --path . --fixed-fps 30 --write-movie /tmp/demo/f.png -- --qa-bot --seed=4
 ## Estructura
 
 ```
-assets/        arte extraído del documento (SVG), fuentes OFL, _placeholder/ (audio temporal)
+assets/        arte extraído del documento (SVG, íconos de objetos), fuentes OFL, _placeholder/ (audio temporal)
 art_source/    documento de arte original y sus SVG extraídos
 scenes/        escenas (.tscn)
-scripts/       autoload/ components/ combat/ player/ enemies/ rooms/ effects/ ui/ systems/
+scripts/       autoload/ components/ combat/ items/ player/ enemies/ rooms/ effects/ ui/ systems/
 shaders/       destello de papel, post-proceso de papel y viñeta
-resources/     datos configurables (.tres): estadísticas de Nib, sombras
+resources/     datos configurables (.tres): estadísticas de Nib, objetos, transformaciones, sinergias
 tests/         runner headless, pruebas unitarias y de integración
 tools/         extracción de arte, generación de sonidos placeholder, Input Map
 docs/          arquitectura, roadmap, decisiones, pipeline de arte, problemas conocidos

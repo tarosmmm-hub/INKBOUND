@@ -7,11 +7,18 @@ signal damaged(info: DamageInfo)
 signal healed(amount: float)
 signal health_changed(current: float, maximum: float)
 signal died(info: DamageInfo)
+## Un guarda anuló el golpe (para efectos y sonido).
+signal blocked(info: DamageInfo)
 
 @export var max_health: float = 10.0
 ## Segundos de invulnerabilidad tras recibir daño (0 = ninguno).
 @export var invulnerability_time: float = 0.0
 
+## Multiplicador del daño recibido (marcas, debilidades). 1 = normal.
+var damage_taken_multiplier: float = 1.0
+## Guardas que pueden anular un golpe antes de aplicarlo (Dedal, Grulla...).
+## Cada una recibe el DamageInfo y devuelve true si bloquea el golpe.
+var guards: Array[Callable] = []
 var current: float = 0.0
 var is_dead: bool = false
 var _invulnerable_left: float = 0.0
@@ -59,6 +66,14 @@ func grant_invulnerability(seconds: float) -> void:
 func take_damage(info: DamageInfo) -> bool:
 	if is_dead or is_invulnerable() or info.amount <= 0.0:
 		return false
+	for g in guards:
+		if g.is_valid() and bool(g.call(info)):
+			blocked.emit(info)
+			# Un golpe bloqueado también concede i-frames: evita perder la protección al instante.
+			if invulnerability_time > 0.0:
+				grant_invulnerability(invulnerability_time * 0.5)
+			return false
+	info.amount *= damage_taken_multiplier
 	current = maxf(0.0, current - info.amount)
 	damaged.emit(info)
 	health_changed.emit(current, max_health)
@@ -68,6 +83,14 @@ func take_damage(info: DamageInfo) -> bool:
 	elif invulnerability_time > 0.0:
 		grant_invulnerability(invulnerability_time)
 	return true
+
+
+## Cambia la vida máxima conservando la actual (y curando lo que se añade).
+func set_max_health(new_max: float) -> void:
+	var gained := new_max - max_health
+	max_health = maxf(1.0, new_max)
+	current = clampf(current + maxf(0.0, gained), 0.0, max_health)
+	health_changed.emit(current, max_health)
 
 
 func heal(amount: float) -> void:

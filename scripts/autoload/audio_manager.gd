@@ -21,6 +21,16 @@ const SFX: Dictionary[String, String] = {
 	"door_close": "door_close.wav",
 	"door_open": "door_open.wav",
 	"ink_spawn": "ink_spawn.wav",
+	"item_pickup": "item_pickup.wav",
+	"item_block": "item_block.wav",
+	"item_burst": "item_burst.wav",
+	"item_fire": "item_fire.wav",
+	"item_boat": "item_boat.wav",
+	"item_seal": "item_seal.wav",
+	"item_empty": "item_empty.wav",
+	"item_thread": "item_thread.wav",
+	"kunai_merge": "kunai_merge.wav",
+	"transform": "transform.wav",
 }
 
 var _players: Array[AudioStreamPlayer] = []

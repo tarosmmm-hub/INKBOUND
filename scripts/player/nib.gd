@@ -16,6 +16,8 @@ const SHOOT_ACTIONS: Dictionary[String, Vector2] = {
 const HURT_TIME: float = 0.18
 ## Altura desde los pies a la que nace el kunai (la mano de Nib).
 const HAND_HEIGHT: float = 52.0
+## Margen de invulnerabilidad al aterrizar del vuelo del Origamista.
+const FLIGHT_LANDING_GRACE: float = 0.15
 
 @export var stats: PlayerStats
 
@@ -28,6 +30,8 @@ var use_virtual_input: bool = false
 var virtual_move: Vector2 = Vector2.ZERO
 var virtual_shoot: Vector2 = Vector2.ZERO
 var virtual_dash: bool = false
+var virtual_use_item: bool = false
+var virtual_use_seal: bool = false
 var input_enabled: bool = true
 
 var _fire_cooldown: float = 0.0
@@ -44,11 +48,17 @@ var _trail_timer: float = 0.0
 @onready var health: HealthComponent = $Health
 @onready var hurtbox: HurtboxComponent = $Hurtbox
 @onready var visual: NibVisual = $Visual
+var inventory: Inventory
 
 
 func _ready() -> void:
 	if stats == null:
 		stats = PlayerStats.new()
+	# Cada Nib trabaja con su copia: los objetos nunca tocan el recurso compartido.
+	inventory = Inventory.new()
+	inventory.name = "Inventory"
+	add_child(inventory)
+	inventory.setup(self)
 	health.max_health = stats.max_health_halves()
 	health.invulnerability_time = stats.invulnerability_after_hit
 	health.reset()
@@ -94,6 +104,21 @@ func _dash_pressed() -> bool:
 	return Input.is_action_just_pressed("dash")
 
 
+func _item_input() -> void:
+	if not input_enabled or state == State.DEAD:
+		virtual_use_item = false
+		virtual_use_seal = false
+		return
+	var use_item := virtual_use_item or (not use_virtual_input and Input.is_action_just_pressed("use_item"))
+	var use_seal := virtual_use_seal or (not use_virtual_input and Input.is_action_just_pressed("use_seal"))
+	virtual_use_item = false
+	virtual_use_seal = false
+	if use_item:
+		inventory.use_active()
+	if use_seal:
+		inventory.use_seal()
+
+
 func _physics_process(delta: float) -> void:
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
 	var prev_cd := _dash_cooldown
@@ -103,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	_dash_buffer = maxf(0.0, _dash_buffer - delta)
 	if _dash_pressed():
 		_dash_buffer = stats.dash_buffer
+	_item_input()
 	match state:
 		State.NORMAL: _state_normal(delta)
 		State.DASH: _state_dash(delta)
@@ -126,20 +152,25 @@ func _state_normal(delta: float) -> void:
 		_start_dash(move)
 
 
-func _throw() -> void:
-	_fire_cooldown = stats.fire_interval()
-	_throw_anim_time = 0.0
+## Disparo con las estadísticas actuales y la tubería de objetos ya aplicada.
+func make_shot_spec(dir: Vector2) -> ShotSpec:
 	var base := ShotSpec.new()
 	base.origin = global_position
-	base.direction = shoot_dir
+	base.direction = dir
 	# Solo se hereda el movimiento perpendicular y a favor, como en Isaac: evita kunais lentos.
 	base.inherited_velocity = velocity * stats.shot_inherit
-	if base.inherited_velocity.dot(shoot_dir) < 0.0:
-		base.inherited_velocity -= shoot_dir * base.inherited_velocity.dot(shoot_dir)
+	if base.inherited_velocity.dot(dir) < 0.0:
+		base.inherited_velocity -= dir * base.inherited_velocity.dot(dir)
 	base.damage = stats.damage
 	base.speed = stats.shot_px()
 	base.range_px = stats.range_px()
-	var spec := pipeline.build(base)
+	return pipeline.build(base)
+
+
+func _throw() -> void:
+	_fire_cooldown = stats.fire_interval()
+	_throw_anim_time = 0.0
+	var spec := make_shot_spec(shoot_dir)
 	kunai_requested.emit(spec)
 	Events.kunai_thrown.emit(shoot_dir)
 	AudioManager.play("kunai_throw", -4.0, 0.1)
@@ -161,7 +192,9 @@ func _start_dash(move: Vector2) -> void:
 func _state_dash(delta: float) -> void:
 	_dash_time += delta
 	var t := _dash_time
-	var want_invuln := t >= stats.dash_invuln_start and t <= stats.dash_invuln_end
+	# Origamista: el dash es un vuelo corto, invulnerable de principio a fin.
+	var flight := inventory.has_transformation(&"origamista")
+	var want_invuln := (t >= stats.dash_invuln_start and t <= stats.dash_invuln_end) or flight
 	if want_invuln and not _dash_invuln:
 		health.push_invulnerable()
 		_dash_invuln = true
@@ -183,8 +216,14 @@ func _end_dash() -> void:
 	if _dash_invuln:
 		health.pop_invulnerable()
 		_dash_invuln = false
+	if inventory.has_transformation(&"origamista") and state == State.DASH:
+		health.grant_invulnerability(FLIGHT_LANDING_GRACE)
 	state = State.NORMAL
 	velocity = _dash_dir * stats.move_px() * 0.8
+
+
+func is_flying() -> bool:
+	return state == State.DASH and inventory.has_transformation(&"origamista")
 
 
 func is_dashing() -> bool:
@@ -193,6 +232,19 @@ func is_dashing() -> bool:
 
 func dash_ready_ratio() -> float:
 	return 1.0 - _dash_cooldown / stats.dash_cooldown
+
+
+## Recoge un objeto (atril). Devuelve el objeto desplazado o null.
+func pick_up(item: ItemData) -> ItemData:
+	var displaced := inventory.add_item(item)
+	visual.hold_up(item.icon)
+	AudioManager.play("item_pickup", -2.0, 0.0)
+	FX.feedback(FX.Tier.SMALL)
+	return displaced
+
+
+func set_look(look: StringName) -> void:
+	visual.set_look(look)
 
 
 func _state_hurt(delta: float) -> void:
@@ -232,6 +284,7 @@ func _on_died(_info: DamageInfo) -> void:
 
 func _update_visual(delta: float) -> void:
 	visual.move_velocity = velocity
+	visual.flying = is_flying()
 	visual.set_blink(health.is_invulnerable() and state != State.DASH and state != State.DEAD)
 	if state == State.DEAD:
 		return

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/synergy_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"kunais_gigantes"
+display_name = "Kunais gigantes"
+description = "Rana de Bolsillo + Clip Oxidado: los kunais rebotan, chocan entre ellos y se juntan: kunais gigantes."
+item_a = &"rana_bolsillo"
+item_b = &"clip_oxidado"

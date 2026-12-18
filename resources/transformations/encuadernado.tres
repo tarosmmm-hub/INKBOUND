@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TransformationData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/transformation_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/items/effects/encuadernado_effect.gd" id="2_e"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"encuadernado"
+display_name = "El Encuadernado"
+quote = "Bien cosido"
+description = "La capa queda cosida con hilo rojo. Cuando los kunais se detienen, se cosen entre sí y forman una red que atrapa a los enemigos."
+family = "encuadernado"
+effect = ExtResource("2_e")

@@ -4,6 +4,11 @@ extends Node
 
 var seed_value: int = 0
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Flujos aparte para que las tiradas de combate (esquivar, objetos al azar) no cambien
+## la generación del mapa de la misma semilla (Fase 3).
+var combat_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var item_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var items_picked: int = 0
 var elapsed: float = 0.0
 var enemies_killed: int = 0
 var damage_dealt: float = 0.0
@@ -16,11 +21,15 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.room_cleared.connect(_on_room_cleared)
 	Events.player_died.connect(_on_player_died)
+	Events.item_picked.connect(func(_i: Resource) -> void: items_picked += 1)
 
 
 func start_run(new_seed: int = -1) -> void:
 	seed_value = new_seed if new_seed >= 0 else int(Time.get_unix_time_from_system()) % 1_000_000
 	rng.seed = seed_value
+	combat_rng.seed = seed_value * 31 + 7
+	item_rng.seed = seed_value * 17 + 3
+	items_picked = 0
 	elapsed = 0.0
 	enemies_killed = 0
 	damage_dealt = 0.0
