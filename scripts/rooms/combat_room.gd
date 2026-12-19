@@ -19,6 +19,8 @@ const SPAWN_TELEGRAPH: float = 0.85
 @export var obstacle_layout: int = 0
 
 var phase: Phase = Phase.WAITING
+## Sala del tesoro: sin enemigos, con las puertas abiertas desde el principio.
+var is_treasure: bool = false
 var alive: Array[Enemy] = []
 var doors: Array[Door] = []
 var entities: Node2D
@@ -172,10 +174,23 @@ func pick_spawn_points(count: int, avoid: Vector2, rng: RandomNumberGenerator) -
 
 
 func start(player_pos: Vector2, rng: RandomNumberGenerator) -> void:
+	is_treasure = false
 	phase = Phase.WAITING
 	_timer = 0.0
 	_spawn_points = pick_spawn_points(enemy_count, player_pos, rng)
 	Events.room_entered.emit(self)
+
+
+## Entra en la sala del tesoro: no se sella ni hay oleada (no cuenta como sala limpia).
+func start_treasure() -> void:
+	is_treasure = true
+	phase = Phase.CLEARED
+	_timer = 0.0
+	_spawn_points.clear()
+	for d in doors:
+		d.set_open(true)
+	Events.room_entered.emit(self)
+	Events.treasure_room_entered.emit(self)
 
 
 func _process(delta: float) -> void:
@@ -206,7 +221,7 @@ func _lock() -> void:
 		tel.z_index = -1
 		entities.add_child(tel)
 		_telegraphs.append(tel)
-	AudioManager.play("ink_spawn", -4.0)
+	AudioManager.play("ink_spawn")
 
 
 func _spawn_wave() -> void:

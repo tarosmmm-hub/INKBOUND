@@ -62,7 +62,7 @@ func physics_process(delta: float) -> void:
 					e.stun(TRAP_SECONDS)
 					trapped_count += 1
 					_cooldowns[id] = TRAP_COOLDOWN
-					AudioManager.play("item_thread", -6.0)
+					AudioManager.play("item_thread")
 					break
 	_layer.queue_redraw()
 

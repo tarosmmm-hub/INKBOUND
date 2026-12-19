@@ -120,7 +120,7 @@ func tick_status(delta: float) -> void:
 
 func _on_damaged(info: DamageInfo) -> void:
 	knockback += info.direction * info.knockback * (1.0 - knockback_resist)
-	AudioManager.play("enemy_hurt", -3.0)
+	AudioManager.play("enemy_hurt")
 	FX.hit_stop(0.03)
 	FX.shake(0.15)
 	_on_hurt(info)

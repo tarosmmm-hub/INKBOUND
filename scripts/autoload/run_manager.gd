@@ -8,7 +8,13 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## la generación del mapa de la misma semilla (Fase 3).
 var combat_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var item_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Salas de combate por piso; además hay exactamente una sala del tesoro (un objeto por piso).
+const COMBAT_ROOMS_PER_FLOOR: int = 5
+const ROOM_COMBAT: String = "combate"
+const ROOM_TREASURE: String = "tesoro"
+
 var items_picked: int = 0
+var floor_number: int = 1
 var elapsed: float = 0.0
 var enemies_killed: int = 0
 var damage_dealt: float = 0.0
@@ -30,12 +36,25 @@ func start_run(new_seed: int = -1) -> void:
 	combat_rng.seed = seed_value * 31 + 7
 	item_rng.seed = seed_value * 17 + 3
 	items_picked = 0
+	floor_number = 1
 	elapsed = 0.0
 	enemies_killed = 0
 	damage_dealt = 0.0
 	rooms_cleared = 0
 	running = true
 	Events.run_started.emit(seed_value)
+
+
+## Orden de salas del piso `n` (determinista por semilla, independiente del resto de tiradas).
+## La sala del tesoro nunca es la primera ni la última: aparece en la 3.ª, 4.ª o 5.ª posición.
+func floor_plan(n: int) -> Array[String]:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([seed_value, n, "piso"])
+	var plan: Array[String] = []
+	for i in COMBAT_ROOMS_PER_FLOOR:
+		plan.append(ROOM_COMBAT)
+	plan.insert(r.randi_range(2, 4), ROOM_TREASURE)
+	return plan
 
 
 func end_run(victory: bool) -> void:

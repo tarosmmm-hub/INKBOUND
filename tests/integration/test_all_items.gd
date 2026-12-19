@@ -6,7 +6,6 @@ extends TestSuite
 func test_all_items_sixty_seconds() -> bool:
 	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate() as Main
 	main.fixed_seed = 11
-	main.reward_pedestals = false
 	add(main)
 	tree.current_scene = main
 	await tree.physics_frame

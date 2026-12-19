@@ -43,7 +43,8 @@ Sala sandbox: [`media/fase2_sandbox.jpg`](media/fase2_sandbox.jpg)
   Rana de Bolsillo + Clip Oxidado (kunais gigantes).
 - **Atril**: "Nib levanta el objeto sobre la cabeza y aparece su nombre con la frase
   corta" (el efecto no se explica, como pide el documento). Cambiar de activo deja el
-  anterior en el atril. Mientras no haya mapa, cada sala limpia deja un atril.
+  anterior en el atril. El atril sale **una vez por piso, en la sala del tesoro** (ver la
+  actualización al final).
 - **HUD**: ranura del activo con barra de cargas (dorada cuando está lista), baratija,
   sello y las teclas E/Q; anuncios de transformación y sinergia.
 - **Sala sandbox**: selector con los 18 íconos, estadísticas en vivo, progreso de cada
@@ -100,7 +101,7 @@ Ver [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (K10–K17). Lo más importante:
 - **Tus dos playtests**: [`PLAYTEST_FASE1.md`](PLAYTEST_FASE1.md) y
   [`PLAYTEST_FASE2.md`](PLAYTEST_FASE2.md). La regla del roadmap pedía cerrar la sensación
   de la Fase 1 antes de ampliar; seguí porque lo pediste, así que conviene jugar ambos.
-- Confirmar las decisiones D19 (suerte → Grulla), D20 (Barco) y D15 (un atril por sala).
+- Confirmar las decisiones D19 (suerte → Grulla), D20 (Barco) y D26 (un objeto por piso).
 - El aspecto de las transformaciones y el atril están dibujados por código (K11).
 
 ## 7. Siguiente fase recomendada
@@ -108,4 +109,41 @@ Ver [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (K10–K17). Lo más importante:
 Tras tu playtest y los ajustes de balance: **Fase 3 — mapa procedural con semilla**
 (salas normales, atril, Tienda del Sastre, sala secreta con tintero-bomba, jefe; llaves de
 lomo y pliegos). Con el mapa entran los objetos que esperan (Marcapáginas, Lupa, Índice,
-Botón de Hueso…) y el atril deja de salir en cada sala.
+Botón de Hueso…) y la sala del tesoro pasa a ser una sala del mapa.
+
+## 8. Actualización (2026-12-19): sala del tesoro y sonidos v2
+
+Pedido de Taro: "que haya un ítem por piso, en una sala del tesoro" y "cambiar todos los
+sonidos, que son muy hostigantes".
+
+**Un objeto por piso (D26).**
+- Cada piso tiene 5 salas de combate y 1 sala del tesoro. La semilla la pone en la 3.ª, 4.ª
+  o 5.ª posición (`RunManager.floor_plan`).
+- La sala del tesoro no tiene enemigos, tiene las puertas abiertas, luz dorada, el aviso
+  "Sala del tesoro", un sonido propio y un atril (dos con el Sello «Urgente»).
+- Limpiar salas de combate ya no da objetos. Tras la sexta sala empieza el piso siguiente,
+  con el anuncio "Piso N".
+- El minimapa es ahora una tira con las salas del piso: visitadas, la actual en lacre y el
+  tesoro con un libro dorado.
+- Pruebas: `integration/test_treasure_room.gd`. Comprueba:
+  - un tesoro por piso, en 39 semillas × 3 pisos;
+  - mismo plan y mismo objeto con la misma semilla;
+  - las salas de combate no tienen atril;
+  - un solo objeto por piso en dos pisos seguidos;
+  - la dificultad solo sube con salas de combate;
+  - con «Urgente» salen dos atriles;
+  - la tira del HUD.
+
+**Sonidos v2 (D27).** El análisis, las fuentes y las reglas están en
+[`AUDIO.md`](AUDIO.md).
+- Son 26 sonidos nuevos, cada uno con 3 variantes, hechos con texturas de papel, tinta,
+  madera y caja de música.
+- Centroide medio de 1838 a 576 Hz; energía por encima de 2,5 kHz del 16,4 % al 2,0 %.
+- Jerarquía de volumen y enfriamiento de 35 ms.
+- Pruebas en `unit/test_audio.gd`.
+
+**Resultados.**
+- `Results: 1361 passed, 0 failed`, 0 scripts rotos.
+- Humo normal: el bot cae en la segunda sala, antes de llegar al tesoro.
+- Humo con todos los objetos: 42 enemigos, 8 salas, llega al piso 2.
+- Captura: [`media/fase2_tesoro.jpg`](media/fase2_tesoro.jpg).

@@ -160,7 +160,7 @@ func _bounce(at: Vector2, normal: Vector2) -> void:
 	visual.rotation = velocity.angle()
 	trail.clear_points()
 	InkFX.splash(get_tree().current_scene, at, normal, InkFX.Kind.ALLY, 0.35)
-	AudioManager.play("kunai_break", -12.0, 0.2)
+	AudioManager.play("kunai_break", -6.0, 0.2)
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -177,7 +177,7 @@ func _on_area_entered(area: Area2D) -> void:
 	info.tags = tags
 	if hb.receive(info):
 		RunManager.register_damage(info.amount)
-		AudioManager.play("kunai_hit", -2.0)
+		AudioManager.play("kunai_hit")
 		hit_target.emit(self, hb, info)
 		Events.kunai_hit.emit(self, hb, info)
 	if pierce_left > 0:
@@ -207,7 +207,7 @@ func _break(reason: End) -> void:
 	var at := global_position + visual.position * Vector2(0, 0.5)
 	InkFX.splash(get_tree().current_scene, at, velocity.normalized(), InkFX.Kind.ALLY, (1.0 if reason == End.ENEMY else 0.7) * size)
 	if reason != End.ENEMY:
-		AudioManager.play("kunai_break", -6.0)
+		AudioManager.play("kunai_break")
 	deactivate()
 	Events.kunai_finished.emit(self)
 	finished.emit(self)

@@ -29,6 +29,8 @@ func configure(args: PackedStringArray) -> void:
 		elif arg.begins_with("--shot-dir="):
 			shot_dir = arg.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(shot_dir)
+	Events.treasure_room_entered.connect(func(_r: Node) -> void:
+		print("QA bot t=%.1fs: sala del tesoro (piso %d)" % [_t, RunManager.floor_number]))
 
 
 func _process(delta: float) -> void:
@@ -49,9 +51,9 @@ func _process(delta: float) -> void:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png("%s/game_%05.2f.png" % [shot_dir, s])
 	if quit_at_end and _t >= seconds:
-		print("QA bot: fin. Enemigos derrotados=%d salas=%d vida=%d objetos=%d kunais_max=%d" % [
+		print("QA bot: fin. Enemigos derrotados=%d salas=%d vida=%d objetos=%d kunais_max=%d piso=%d" % [
 			RunManager.enemies_killed, RunManager.rooms_cleared, int(_nib.health.current) if _nib else -1,
-			_nib.inventory.all_items().size() if _nib else 0, _launcher_peak()])
+			_nib.inventory.all_items().size() if _nib else 0, _launcher_peak(), RunManager.floor_number])
 		get_tree().quit(0)
 
 

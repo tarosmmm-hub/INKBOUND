@@ -25,6 +25,10 @@ var _use_flash: float = 0.0
 var _banner_title: Label
 var _banner_quote: Label
 var _banner_time: float = 0.0
+# Piso actual: tira de salas (visitadas, actual, por venir; el tesoro se ve desde el principio).
+var _floor: int = 0
+var _plan: Array = []
+var _room_index: int = -1
 
 
 func _ready() -> void:
@@ -82,6 +86,17 @@ func _ready() -> void:
 	Events.active_item_used.connect(func(_it: Resource) -> void: _use_flash = 1.0)
 	Events.room_locked.connect(func(_r: Node) -> void: show_status("¡La tinta sella las puertas!"))
 	Events.room_cleared.connect(func(_r: Node) -> void: show_status("Sala limpia"))
+	Events.treasure_room_entered.connect(func(_r: Node) -> void: show_status("Sala del tesoro"))
+	Events.floor_progress.connect(_on_floor_progress)
+
+
+func _on_floor_progress(floor_number: int, plan: Array, index: int) -> void:
+	if floor_number != _floor:
+		show_banner("Piso %d" % floor_number, "El Reino se pliega un poco más", Color("D9B56A"))
+	_floor = floor_number
+	_plan = plan
+	_room_index = index
+	_canvas.queue_redraw()
 
 
 func _make_label(font: Font, size: int, color: Color, y: float) -> Label:
@@ -169,12 +184,46 @@ func _draw_hud() -> void:
 	_draw_brush(bar_pos, full_w, Color("1B1D2B"))
 	_draw_brush(bar_pos, full_w * _dash_ratio, InkFX.GLINT_GOLD if _dash_ratio >= 1.0 else Color("8E7A4A"))
 	_draw_item_slots(origin + Vector2(0, 92))
-	# Minimapa de papel (una sola sala por ahora).
-	var mm := Rect2(Vector2(1920 - 46 - 110, 26), Vector2(110, 72))
-	_canvas.draw_rect(mm, Color("EDE4CF"))
-	_canvas.draw_rect(mm, Color("161521"), false, 3.0)
-	_canvas.draw_rect(Rect2(mm.get_center() - Vector2(14, 10), Vector2(28, 20)), InkFX.SEAL_RED)
-	_canvas.draw_rect(Rect2(mm.get_center() - Vector2(14, 10), Vector2(28, 20)), Color("161521"), false, 2.0)
+	_draw_floor_strip()
+
+
+## Minimapa del piso: una casilla por sala, en orden. Visitadas en tinta, la actual en lacre,
+## la del tesoro con un libro dorado.
+func _draw_floor_strip() -> void:
+	if _plan.is_empty():
+		return
+	var cell := Vector2(28, 22)
+	var gap := 10.0
+	var w := _plan.size() * cell.x + (_plan.size() - 1) * gap
+	var paper := Rect2(Vector2(1920 - 46 - w - 24, 26), Vector2(w + 24, 66))
+	_canvas.draw_rect(paper, Color("EDE4CF"))
+	_canvas.draw_rect(paper, Color("161521"), false, 3.0)
+	_canvas.draw_string(_font_title, paper.position + Vector2(12, 24), "Piso %d" % _floor,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("161521"))
+	for i in _plan.size():
+		var at := paper.position + Vector2(12 + i * (cell.x + gap), 34)
+		var r := Rect2(at, cell)
+		if i > 0:
+			_canvas.draw_line(at + Vector2(-gap, cell.y * 0.5), at + Vector2(0, cell.y * 0.5), Color("161521"), 2.0)
+		var treasure: bool = _plan[i] == RunManager.ROOM_TREASURE
+		var fill := Color("EDE4CF")
+		if i < _room_index:
+			fill = Color("6E6A78")
+		if i == _room_index:
+			fill = InkFX.SEAL_RED
+		_canvas.draw_rect(r, fill)
+		if treasure:
+			# Libro abierto dorado.
+			var c := r.get_center()
+			_canvas.draw_rect(Rect2(c - Vector2(9, 6), Vector2(8, 12)), InkFX.GLINT_GOLD)
+			_canvas.draw_rect(Rect2(c + Vector2(1, -6), Vector2(8, 12)), InkFX.GLINT_GOLD)
+			_canvas.draw_line(c + Vector2(0, -6), c + Vector2(0, 6), Color("161521"), 1.5)
+		_canvas.draw_rect(r, Color("161521"), false, 2.0)
+
+
+## Para pruebas: lo que muestra la tira del piso.
+func floor_strip_state() -> Dictionary:
+	return {"floor": _floor, "plan": _plan.duplicate(), "index": _room_index}
 
 
 ## Ranura del activo (con cargas), baratija y sello de lacre.

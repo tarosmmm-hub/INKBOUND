@@ -45,22 +45,6 @@ func test_active_swap_leaves_old_on_pedestal() -> bool:
 	return true
 
 
-func test_room_clear_spawns_reward_pedestal() -> bool:
-	main.room.cleared.emit()
-	await tree.process_frame
-	var peds := tree.get_nodes_in_group(&"pedestals")
-	check_eq(peds.size(), 1, "una sala limpia deja un atril")
-	if peds.size() == 1:
-		var ped := peds[0] as ItemPedestal
-		check(ped.item != null and ped.item.in_pool, "con un objeto del pool")
-		var obstacle_free := true
-		for o in tree.get_nodes_in_group(&"obstacles"):
-			if (o as Node2D).global_position.distance_to(ped.global_position) < 150.0:
-				obstacle_free = false
-		check(obstacle_free, "lejos de los obstáculos")
-	return true
-
-
 func test_urgente_brings_two_pedestals() -> bool:
 	main.nib.inventory.add_item(_item("sello_urgente"))
 	check(main.nib.inventory.use_seal(), "usa el sello")

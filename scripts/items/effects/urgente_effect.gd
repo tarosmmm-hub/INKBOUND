@@ -7,6 +7,6 @@ func activate() -> bool:
 	if inventory.urgent_pending:
 		return false
 	inventory.urgent_pending = true
-	AudioManager.play("item_seal", -2.0)
+	AudioManager.play("item_seal")
 	FX.feedback(FX.Tier.SMALL)
 	return true

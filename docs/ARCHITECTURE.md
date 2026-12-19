@@ -32,9 +32,9 @@ Resolución base 1920×1080, `canvas_items`, aspecto fijo.
 | Disparo | `combat/shot_spec.gd`, `shot_pipeline.gd`, `projectile_modifier.gd` | Tubería de modificadores con prioridad y límite de generación, lista para los objetos de la Fase 2. |
 | Kunai | `combat/kunai.gd`, `projectile_pool.gd` | Pooling; detección de paredes por rayo (no atraviesa a alta velocidad); cae al final del alcance. |
 | Rana de Pliegue | `enemies/rana_pliegue.gd`, `enemy.gd`, `ink_blob.gd` | Estados SPAWN → IDLE → CROUCH (aviso ≥ 0,4 s, ojos de luz) → JUMP → LAND (escupe 3 bocanadas) → RECOVER. Cuadros y transformaciones del documento. |
-| Sala | `rooms/combat_room.gd`, `door.gd`, `library_backdrop.gd`, `room_layout.gd` | 13×7 baldosas, 4 puertas. Entrar → sellar con tinta → charcos de aviso → enemigos → abrir. |
+| Sala | `rooms/combat_room.gd`, `door.gd`, `library_backdrop.gd`, `room_layout.gd` | 13×7 baldosas, 4 puertas. Entrar → sellar con tinta → charcos de aviso → enemigos → abrir. `start_treasure()`: sala del tesoro sin combate. Piso = 5 combates + 1 tesoro (`RunManager.floor_plan`, `Main.floor_plan`). |
 | Efectos | `effects/ink_fx.gd`, `ink_stain.gd`, `ink_burst.gd`, `paper_scrap.gd` | Reglas de "Tinta viva": tinta negra pura, brillo dorado (aliada) o azul frío (enemiga), gotas satélite, papel roto al morir. |
-| UI | `ui/hud.gd`, `ui/screens.gd` | Máscaras de zorro (enteras/medias/manchadas), trazo de pincel dorado del dash, minimapa de papel, pausa, derrota con estadísticas. |
+| UI | `ui/hud.gd`, `ui/screens.gd` | Máscaras de zorro (enteras/medias/manchadas), trazo de pincel dorado del dash, tira del piso (salas visitadas, actual y tesoro), pausa, derrota con estadísticas. |
 | Presentación | `shaders/paper_flash.gdshader`, `post_paper.gdshader`, `systems/shake_camera.gd` | Destello blanco papel al recibir daño, aviso frío, viñeta índigo, grano a 12 fps. |
 | QA | `systems/qa_bot.gd`, `tests/` | Bot que juega solo (capturas, vídeo y partidas de humo). |
 

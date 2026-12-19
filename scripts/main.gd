@@ -1,5 +1,6 @@
 ## Escena principal del vertical slice: monta la sala, a Nib, las capas de dibujo, el HUD
-## y el flujo "entrar → sellar → combatir → abrir → siguiente sala".
+## y el flujo "entrar → sellar → combatir → abrir → siguiente sala". Cada piso tiene cinco
+## salas de combate y una sala del tesoro con el único objeto del piso (docs/DECISIONS.md D26).
 class_name Main
 extends Node2D
 
@@ -10,8 +11,11 @@ const RANA_SCENE: PackedScene = preload("res://scenes/enemies/rana_pliegue.tscn"
 @export var fixed_seed: int = -1
 ## Sala sandbox (Fase 2): sin oleadas automáticas, con el selector de objetos (F1).
 @export var sandbox: bool = false
-## Fase 2 (temporal hasta el mapa de la Fase 3): cada sala limpia deja un atril.
-@export var reward_pedestals: bool = true
+
+## Piso actual: orden de salas y posición dentro de él (un objeto por piso, en la sala del tesoro).
+var floor_plan: Array[String] = []
+var room_index: int = -1
+var _treasure_light: WarmLight
 
 var room: CombatRoom
 var nib: Nib
@@ -81,7 +85,6 @@ func _build() -> void:
 	add_child(room)
 	room.setup(entities, doors)
 	room.exit_requested.connect(_on_exit_requested)
-	room.cleared.connect(_on_room_cleared)
 	launcher = KunaiLauncher.new()
 	launcher.name = "KunaiLauncher"
 	entities.add_child(launcher)
@@ -93,6 +96,13 @@ func _build() -> void:
 	cam.position = RoomLayout.SCREEN * 0.5
 	add_child(cam)
 	cam.make_current()
+	_treasure_light = WarmLight.new()
+	_treasure_light.name = "TreasureLight"
+	_treasure_light.position = RoomLayout.play_rect().get_center() + Vector2(0, -60)
+	_treasure_light.radius = 560.0
+	_treasure_light.color = Color(1.0, 0.78, 0.35, 0.3)
+	_treasure_light.visible = false
+	add_child(_treasure_light)
 	add_child(HUD.new())
 	var post_layer := CanvasLayer.new()
 	post_layer.layer = 5
@@ -119,22 +129,39 @@ func _build() -> void:
 
 
 func _start_room() -> void:
-	wave += 1
-	room.enemy_count = 0 if sandbox else mini(2 + wave, 6)
-	room.start(nib.global_position, RunManager.rng)
+	if sandbox:
+		room.enemy_count = 0
+		room.start(nib.global_position, RunManager.rng)
+		return
+	room_index += 1
+	if floor_plan.is_empty() or room_index >= floor_plan.size():
+		if not floor_plan.is_empty():
+			RunManager.floor_number += 1
+		floor_plan = RunManager.floor_plan(RunManager.floor_number)
+		room_index = 0
+	Events.floor_progress.emit(RunManager.floor_number, floor_plan, room_index)
+	if is_treasure_room():
+		_treasure_light.visible = true
+		room.start_treasure()
+		spawn_reward()
+		AudioManager.play("treasure")
+	else:
+		_treasure_light.visible = false
+		wave += 1
+		room.enemy_count = mini(2 + wave, 6)
+		room.start(nib.global_position, RunManager.rng)
+
+
+func is_treasure_room() -> bool:
+	return not sandbox and room_index >= 0 and room_index < floor_plan.size() \
+		and floor_plan[room_index] == RunManager.ROOM_TREASURE
 
 
 func _on_kunai_requested(spec: ShotSpec) -> void:
 	launcher.fire(spec)
 
 
-## Recompensa temporal de la Fase 2: un atril en la sala limpia (dos con el Sello «Urgente»).
-func _on_room_cleared() -> void:
-	if sandbox or not reward_pedestals or nib.state == Nib.State.DEAD:
-		return
-	spawn_reward()
-
-
+## El objeto del piso: un atril en la sala del tesoro (dos con el Sello «Urgente»).
 func spawn_reward() -> Array[ItemPedestal]:
 	var out: Array[ItemPedestal] = []
 	var count := 1

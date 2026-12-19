@@ -26,7 +26,7 @@ func _dodge(_info: DamageInfo) -> bool:
 	if RunManager.combat_rng.randf() >= chance():
 		return false
 	var n := nib()
-	AudioManager.play("item_block", -4.0, 0.2)
+	AudioManager.play("item_block", 0.0, 0.2)
 	InkFX.paper_burst(n.get_tree().current_scene, n.global_position + Vector2(0, -90), 5)
 	Events.player_blocked_hit.emit("Grulla")
 	return true

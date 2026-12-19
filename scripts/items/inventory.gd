@@ -200,7 +200,7 @@ func _check_transformations() -> void:
 		nib.set_look(t.id)
 		recompute()
 		Events.transformation_gained.emit(t)
-		AudioManager.play("transform", -2.0, 0.0)
+		AudioManager.play("transform", 0.0, 0.0)
 		FX.feedback(FX.Tier.MEDIUM)
 
 
@@ -273,7 +273,7 @@ func has_buff(buff_id: StringName) -> bool:
 func use_active() -> bool:
 	if active_item == null or active_charges < active_item.max_charges:
 		if active_item != null:
-			AudioManager.play("item_empty", -8.0)
+			AudioManager.play("item_empty")
 		return false
 	var e: ItemEffect = _effects.get(active_item, null)
 	if e == null or not e.activate():

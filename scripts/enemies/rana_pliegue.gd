@@ -66,7 +66,7 @@ func _enter(s: State, duration: float = 0.0) -> void:
 		visited.append(s)
 	match s:
 		State.CROUCH:
-			AudioManager.play("frog_crouch", -6.0)
+			AudioManager.play("frog_crouch")
 			var p := player()
 			if p != null:
 				_flip = p.global_position.x < global_position.x
@@ -75,11 +75,11 @@ func _enter(s: State, duration: float = 0.0) -> void:
 			_jump_to = _pick_target()
 			_flip = _jump_to.x < _jump_from.x
 			contact.active = false
-			AudioManager.play("frog_jump", -4.0)
+			AudioManager.play("frog_jump")
 		State.LAND:
 			contact.active = true
 			_height = 0.0
-			AudioManager.play("frog_land", -4.0)
+			AudioManager.play("frog_land")
 			FX.shake(0.12)
 			_spit()
 		State.IDLE, State.RECOVER:
@@ -105,7 +105,7 @@ func _spit() -> void:
 	var p := player()
 	if p == null:
 		return
-	AudioManager.play("frog_spit", -3.0)
+	AudioManager.play("frog_spit")
 	var dir := (p.global_position - global_position).normalized()
 	for i in spit_count:
 		var t := 0.0 if spit_count == 1 else float(i) / float(spit_count - 1) - 0.5

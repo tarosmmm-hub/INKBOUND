@@ -15,6 +15,6 @@ func activate() -> bool:
 		spec.add_tag("burst")
 		l.fire(spec)
 	InkFX.splash(n.get_tree().current_scene, n.global_position, Vector2.UP, InkFX.Kind.ALLY, 1.6)
-	AudioManager.play("item_burst", -2.0)
+	AudioManager.play("item_burst")
 	FX.feedback(FX.Tier.MEDIUM)
 	return true

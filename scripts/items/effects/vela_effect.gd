@@ -15,6 +15,6 @@ func activate() -> bool:
 		if e.global_position.distance_to(n.global_position) <= RADIUS:
 			e.burn(BURN_SECONDS, n.stats.damage * TICK_RATIO)
 	RingPulse.spawn(n.get_tree().current_scene, n.global_position, RADIUS, Color(0.98, 0.78, 0.4, 0.8))
-	AudioManager.play("item_fire", -2.0)
+	AudioManager.play("item_fire")
 	FX.feedback(FX.Tier.SMALL)
 	return true

@@ -3,8 +3,8 @@
 Antes: si aún no lo hiciste, juega también el checklist de la Fase 1
 (`PLAYTEST_FASE1.md`); la Fase 2 está construida encima.
 
-**Partida normal** (F5): cada sala limpia deja un atril con un objeto. Juega al menos
-3 partidas. **Sala sandbox** (`scenes/main/sandbox.tscn`, F6): F1 abre el selector, F2 genera
+**Partida normal** (F5): hay un objeto por piso, en la sala del tesoro (el libro dorado del
+minimapa). Juega al menos 3 partidas. **Sala sandbox** (`scenes/main/sandbox.tscn`, F6): F1 abre el selector, F2 genera
 ranas. Prueba cada objeto solo y luego combinaciones.
 
 Responde **mal / regular / bien / muy bien** y comenta si quieres.
@@ -23,7 +23,10 @@ Responde **mal / regular / bien / muy bien** y comenta si quieres.
 10. Con muchos objetos, ¿la pantalla sigue siendo legible?
 11. ¿Algún objeto es demasiado fuerte o inútil?
 12. Decisiones a confirmar: la suerte mejora la Grulla (D19), el Barco solo acelera
-    mientras navega (D20), un atril por sala hasta tener mapa (D15).
+    mientras navega (D20), un objeto por piso en la sala del tesoro (D26).
+13. **Sonidos v2** (`docs/AUDIO.md`): ¿siguen molestando? ¿Encajan con el papel y la tinta?
+    Di cuáles cambiarías (lanzar, impacto, romper, ranas, puertas, objeto, tesoro).
+14. ¿La sala del tesoro se reconoce al entrar (luz dorada, puertas abiertas, minimapa)?
 
 Valores fáciles de ajustar sin tocar código: cada objeto en `resources/items/<id>.tres`
 (inspector de Godot). Las constantes de los efectos están en `docs/ITEMS.md`.

@@ -173,7 +173,7 @@ func _throw() -> void:
 	var spec := make_shot_spec(shoot_dir)
 	kunai_requested.emit(spec)
 	Events.kunai_thrown.emit(shoot_dir)
-	AudioManager.play("kunai_throw", -4.0, 0.1)
+	AudioManager.play("kunai_throw", 0.0, 0.1)
 
 
 func _start_dash(move: Vector2) -> void:
@@ -184,7 +184,7 @@ func _start_dash(move: Vector2) -> void:
 	_dash_cooldown = stats.dash_cooldown
 	Events.dash_cooldown_changed.emit(0.0)
 	Events.player_dashed.emit()
-	AudioManager.play("dash", -3.0)
+	AudioManager.play("dash")
 	FX.feedback(FX.Tier.SMALL)
 	InkFX.splash(get_tree().current_scene, global_position, _dash_dir, InkFX.Kind.ALLY, 0.8)
 
@@ -238,7 +238,7 @@ func dash_ready_ratio() -> float:
 func pick_up(item: ItemData) -> ItemData:
 	var displaced := inventory.add_item(item)
 	visual.hold_up(item.icon)
-	AudioManager.play("item_pickup", -2.0, 0.0)
+	AudioManager.play("item_pickup", 0.0, 0.0)
 	FX.feedback(FX.Tier.SMALL)
 	return displaced
 

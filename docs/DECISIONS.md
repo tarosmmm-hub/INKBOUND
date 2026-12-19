@@ -16,7 +16,7 @@
 | D12 | 2026-12-18 | Las pruebas desactivan el hit-stop. | Se mide en tiempo real y distorsiona simulaciones más rápidas que el reloj. |
 | D13 | 2026-12-18 | Fuentes del documento: Fraunces (títulos) y DM Sans (texto), licencia OFL. | Coherencia con la dirección de arte. |
 | D14 | 2026-12-18 | Fase 2 con 18 objetos: los que no dependen del mapa, la tienda ni los familiares, cubriendo los 4 tipos y al menos 3 objetos de cada familia de transformación. | El roadmap pide 12; con 18 las tres transformaciones son alcanzables. El resto espera a las fases 3–4 (`docs/ITEMS.md`). |
-| D15 | 2026-12-18 | Hasta el mapa de la Fase 3, **cada sala limpia deja un atril** con un objeto al azar (semilla de la expedición). | Permite jugar y probar los objetos en la partida normal. Es temporal. |
+| D15 | 2026-12-18 | ~~Hasta el mapa de la Fase 3, cada sala limpia deja un atril.~~ **Sustituida por D26.** | Era temporal; daba demasiados objetos. |
 | D16 | 2026-12-18 | Activo con **E** / gatillo derecho; sello con **Q** / gatillo izquierdo. | Espacio ya es el dash. |
 | D17 | 2026-12-18 | El activo solo se usa con la carga completa y la gasta entera; +1 carga por sala limpia. Al coger otro activo, baratija o sello, el anterior queda en el atril. | Documento ("Carga de un activo") e Isaac. |
 | D18 | 2026-12-18 | Las transformaciones se quedan aunque se suelte un objeto; con varias, Nib lleva todos los detalles a la vez. | Como en Isaac. |
@@ -27,3 +27,5 @@
 | D23 | 2026-12-18 | Presupuesto de 160 kunais en vuelo; la Nota al Pie no copia copias ni ráfagas de activos. | Evita cascadas con todas las sinergias. |
 | D24 | 2026-12-18 | Flujos de azar separados: `combat_rng` (esquivar) e `item_rng` (atriles), aparte del `rng` del mapa. | La misma semilla dará el mismo mapa aunque cambien las tiradas de combate. |
 | D25 | 2026-12-18 | El tintero-bomba se deja para la Fase 3. | En el documento es un consumible que rompe muros y abre salas secretas: va con el mapa. |
+| D26 | 2026-12-19 | **Un objeto por piso, en una sala del tesoro.** Un piso tiene 5 salas de combate y 1 sala del tesoro; la semilla la pone en la 3.ª, 4.ª o 5.ª posición, nunca la primera ni la última. La sala del tesoro no tiene enemigos, tiene las puertas abiertas, luz dorada y un atril (dos con el Sello «Urgente»). Limpiar salas de combate ya no da objetos. Tras la última sala empieza el piso siguiente. | Lo pidió Taro. Es la regla de Isaac (una sala del tesoro por piso). Cuando llegue el mapa de la Fase 3, la sala del tesoro será una sala más del mapa. |
+| D27 | 2026-12-19 | **Sonidos v2: papelería, tinta, encuadernación y madera**, más graves, con jerarquía de volumen, 3 variantes por sonido y un enfriamiento de 35 ms (`docs/AUDIO.md`). | Taro dijo que los v1 eran molestos. Medidos: eran agudos (centroide de 1838 Hz) y todos igual de fuertes. Referente: Tearaway. |

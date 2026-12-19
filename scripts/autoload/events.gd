@@ -16,6 +16,9 @@ signal room_locked(room: Node)
 signal room_cleared(room: Node)
 signal run_started(seed_value: int)
 signal run_ended(victory: bool)
+## Pisos: cada piso es una secuencia de salas (combate y una sala del tesoro).
+signal floor_progress(floor_number: int, plan: Array, index: int)
+signal treasure_room_entered(room: Node)
 ## Combate de kunais (los objetos y sinergias se enganchan aquí).
 signal kunai_volley(spec: RefCounted, kunais: Array)
 signal kunai_hit(kunai: Node2D, hurtbox: Node, info: DamageInfo)

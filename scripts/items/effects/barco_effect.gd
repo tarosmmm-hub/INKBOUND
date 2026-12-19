@@ -25,7 +25,7 @@ func activate() -> bool:
 		_boat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		n.add_child(_boat)
 	_boat.visible = true
-	AudioManager.play("item_boat", -2.0)
+	AudioManager.play("item_boat")
 	return true
 
 

@@ -23,7 +23,7 @@ func _block(_info: DamageInfo) -> bool:
 		return false
 	used_this_room = true
 	var n := nib()
-	AudioManager.play("item_block", -2.0)
+	AudioManager.play("item_block")
 	InkFX.paper_burst(n.get_tree().current_scene, n.global_position + Vector2(0, -70), 6, InkFX.GLINT_GOLD)
 	FX.feedback(FX.Tier.SMALL)
 	Events.player_blocked_hit.emit("Dedal")

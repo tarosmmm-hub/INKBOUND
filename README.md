@@ -9,7 +9,8 @@ Dirección de arte: documento *El Reino Plegado* (`art_source/reino_plegado/El_R
 ## Estado
 
 **Fase 2 — Objetos y sinergias** (18 objetos del documento, 3 transformaciones, 2 sinergias
-de pares, atriles y sala sandbox). Informe: [`docs/FASE2_INFORME.md`](docs/FASE2_INFORME.md).
+de pares, un objeto por piso en la sala del tesoro y sala sandbox; sonidos de papel y
+tinta: [`docs/AUDIO.md`](docs/AUDIO.md)). Informe: [`docs/FASE2_INFORME.md`](docs/FASE2_INFORME.md).
 Catálogo implementado: [`docs/ITEMS.md`](docs/ITEMS.md).
 
 Fase 1 (vertical slice): [`docs/FASE1_INFORME.md`](docs/FASE1_INFORME.md).

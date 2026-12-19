@@ -42,4 +42,4 @@ func _merge(a: Kunai, b: Kunai, giant: bool) -> void:
 	other.retire(Kunai.End.MERGED)
 	merges += 1
 	InkFX.splash(keep.get_tree().current_scene, keep.global_position, keep.velocity.normalized(), InkFX.Kind.ALLY, 0.5)
-	AudioManager.play("kunai_merge", -4.0)
+	AudioManager.play("kunai_merge")
